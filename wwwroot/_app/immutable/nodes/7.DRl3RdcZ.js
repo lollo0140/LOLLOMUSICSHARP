@@ -1,0 +1,1 @@
+import{E as e,w as t}from"../chunks/BHlgU2_2.js";import"../chunks/xihTtKlq.js";import"../chunks/AryEF-XG.js";var n=e(`<p>loading new page</p>`);function r(e){t(e,n())}export{r as component};

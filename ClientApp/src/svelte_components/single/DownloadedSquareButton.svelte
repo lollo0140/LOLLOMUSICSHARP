@@ -79,13 +79,6 @@
         pointer-events: none;
     }
 
-    .dot-divider {
-        margin: 0px;
-
-        margin-left: 5px !important;
-        margin-right: 5px !important;
-    }
-
     .subtitle-div {
         display: flex;
         align-items: center;
@@ -111,20 +104,4 @@
         margin: 0px;
     }
 
-    .subtitle-div button {
-        margin: 0px;
-
-        padding: 0px;
-        font-weight: 700;
-        font-size: 15px;
-
-        text-wrap: nowrap;
-    }
-
-    .subtitle-div button:hover {
-        transform: translateY(0px);
-
-        text-decoration: underline;
-        font-weight: 900;
-    }
 </style>

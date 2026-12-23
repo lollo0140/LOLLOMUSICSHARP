@@ -40,6 +40,11 @@
             <CopyToPublishDirectory>Always</CopyToPublishDirectory>
         </Content>
 
+        <Content Include="Icon.ico">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+            <CopyToPublishDirectory>Always</CopyToPublishDirectory>
+        </Content>
+
 
     </ItemGroup>
 
@@ -50,6 +55,20 @@
     <!-- PULIZIA AUTOMATICA DELLA CACHE DI ELECTRON.NET PRIMA DELLA BUILD -->
     <Target Name="CleanElectronBuildCache" BeforeTargets="BeforeBuild;Publish">
         <RemoveDir Directories="$(BaseIntermediateOutputPath)desktop" />
+    </Target>
+
+    <!--
+        Con /p:PublishSingleFile=true, un secondo publish nella stessa cartella
+        (es. ogni "electronize start") elimina i file di contenuto già presenti
+        nell'output, tra cui preload.js, Icon.ico e Icon.png.
+        Senza preload.js la finestra Electron parte ma window.electron non esiste
+        e tutto l'IPC verso il backend .NET smette di funzionare.
+        Li ricopiamo sempre a fine publish.
+    -->
+    <Target Name="CopyElectronShellFilesAfterPublish" AfterTargets="Publish">
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\preload.js" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\Icon.ico" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" Condition="Exists('$(MSBuildProjectDirectory)\Icon.ico')" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)\Icon.png" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" Condition="Exists('$(MSBuildProjectDirectory)\Icon.png')" />
     </Target>
 
 </Project>

@@ -1,5 +1,6 @@
 <script>
     import { GetImmageUrl } from "../../scripts/immages";
+    import LyricsBox from "../../svelte_components/single/LyricsBox.svelte";
     import { index, queue } from "../audioPlayer/playerStore";
     import Controlls from "./Controlls.svelte";
 
@@ -52,12 +53,15 @@
         </div>
     </div>
 
+    <LyricsBox immersive="true" />
+
     <div class="controlls">
         <Controlls />
     </div>
 </main>
 
 <style>
+
     .immage {
         height: 422px;
 
@@ -97,8 +101,10 @@
         right: 0px;
         bottom: 0px;
 
+        gap: 100px;
+
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
 
         justify-content: center;
         align-items: center;

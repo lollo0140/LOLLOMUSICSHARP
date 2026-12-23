@@ -11,24 +11,14 @@
     import { EInvokeJSON } from "../../scripts/electronInvoker";
     import DownloadedSquareButton from "../../svelte_components/single/DownloadedSquareButton.svelte";
     import { text } from "@sveltejs/kit";
+    import { GetCached } from "../../scripts/browser";
 
     let showDownloadedButton = $state();
     let content = $state(undefined);
 
     async function LoadPage() {
-        content = undefined;
-
-        const [playlists, albums, subscribed] = await Promise.all([
-            EInvokeJSON("getLibraryPlaylists"),
-            EInvokeJSON("getLibraryAlbums"),
-            EInvokeJSON("getLibrarySubscribed"),
-        ]);
-
-        content = {
-            playlists,
-            albums,
-            subscribed,
-        };
+        content = await EInvokeJSON("getLibraryPage");
+        console.log(content);
 
         const _ = (await EInvokeJSON("getDownloaded")) ?? [];
         console.log("downloaded ids");
@@ -53,8 +43,10 @@
         },
     };
 
-
     onMount(async () => {
+        content = undefined;
+        content = await GetCached("", "library");
+
         SetPageButtons([
             {
                 text: "reload",
@@ -84,7 +76,7 @@
                     <DownloadedSquareButton />
                 {/if}
 
-                {#each content.playlists.Result.items as p}
+                {#each content?.playlists?.items as p}
                     {#if p.type != "none"}
                         <SquareButton content={p} />
                     {/if}
@@ -100,21 +92,21 @@
                 </button>
             </div>
 
-            {#if content.albums.Result.items.length > 0}
+            {#if content?.albums?.items?.length > 0}
                 <p class="label">ALBUMS</p>
 
                 <div class="content-part">
-                    {#each content.albums.Result.items as a}
+                    {#each content.albums.items as a}
                         <SquareButton content={a} />
                     {/each}
                 </div>
             {/if}
 
-            {#if content.subscribed.Result.items.length > 0}
+            {#if content?.subscribed?.items?.length > 0}
                 <p class="label">SUBSCRIBED</p>
 
                 <div class="content-part">
-                    {#each content.subscribed.Result.items as s}
+                    {#each content.subscribed.items as s}
                         {#if s.type != "channel"}
                             <SquareButton content={s} />
                         {/if}

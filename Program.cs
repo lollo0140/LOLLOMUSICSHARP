@@ -23,6 +23,12 @@ class Program
     public static string settingsJSONPath = Path.Combine(AppContext.BaseDirectory, "settings.json");
     public static string downloadPAth = Path.Combine(AppContext.BaseDirectory, "download");
     public static string JSONDownloadsPath = Path.Combine(AppContext.BaseDirectory, "downloaded.json");
+    public static string CanvasPath = Path.Combine(AppContext.BaseDirectory, "canvas");
+
+    //CHAHCED INFO
+
+    public static string AppdataCachePath = Path.Join(AppContext.BaseDirectory, "cacheddata");
+
 
 
     private static void PreAppOperations()
@@ -41,25 +47,31 @@ class Program
         settingsJSONPath = Path.Combine(AppDataDirectory, "settings.json");
         JSONDownloadsPath = Path.Combine(AppDataDirectory, "downloaded.json");
 
+        AppdataCachePath = Path.Combine(AppDataDirectory, "cacheddata");
+
+
 
 
         if (!Directory.Exists(cachedVideosPath)) Directory.CreateDirectory(cachedVideosPath);
         if (!Directory.Exists(cachedImmagesPath)) Directory.CreateDirectory(cachedImmagesPath);
         if (!Directory.Exists(downloadPAth)) Directory.CreateDirectory(downloadPAth);
+        if (!Directory.Exists(CanvasPath)) Directory.CreateDirectory(CanvasPath);
+        if (!Directory.Exists(AppdataCachePath)) Directory.CreateDirectory(AppdataCachePath);
 
         if (File.Exists(userSessionJSON))
             yTMusicClient = new((JsonObject)JsonNode.Parse(File.ReadAllText(userSessionJSON)));
         else
             yTMusicClient = new();
 
-        CreateSettingsFile();
 
-        if (File.Exists(settingsJSONPath))
+        if (!File.Exists(settingsJSONPath))
         {
-            JsonObject settings = (JsonObject)JsonNode.Parse(File.ReadAllText(settingsJSONPath));
-            if (settings["localData"]?["downloadPath"]?.GetValue<string>() != "none")
-                downloadPAth = settings["localData"]["downloadPath"].GetValue<string>();
+            CreateSettingsFile();
         }
+
+        JsonObject settings = (JsonObject)JsonNode.Parse(File.ReadAllText(settingsJSONPath));
+        if (settings["localData"]?["downloadPath"]?.GetValue<string>() != "none")
+            downloadPAth = settings["localData"]["downloadPath"].GetValue<string>();
 
         Utility.ValidateDownloaded();
 
@@ -69,6 +81,7 @@ class Program
 
     public static void Main(string[] args)
     {
+
         PreAppOperations();
 
         var builder = WebApplication.CreateBuilder(args);
@@ -90,8 +103,13 @@ class Program
 
         if (HybridSupport.IsElectronActive)
         {
+            // GPU attiva per rendering più fluido. Se su una macchina dà problemi,
+            // sostituisci queste righe con: Electron.App.CommandLine.AppendSwitch("disable-gpu");
             Electron.App.CommandLine.AppendSwitch("enable-gpu-rasterization");
             Electron.App.CommandLine.AppendSwitch("enable-zero-copy");
+            Electron.App.CommandLine.AppendSwitch("js-flags", "--max-old-space-size=512");
+
+            Electron.App.SetAppUserModelId("com.LOLLOMUSICX.app");
 
             app.Lifetime.ApplicationStarted.Register(() =>
             {
@@ -113,7 +131,7 @@ class Program
             new MenuItem { Label = "Esci", Click = () => Electron.App.Quit() }
         };
 
-        string iconPath = Path.Combine(AppContext.BaseDirectory, "Icon.png");
+        string iconPath = GetAppIconPath();
         if (File.Exists(iconPath))
         {
             Task.Run(async () =>
@@ -125,24 +143,43 @@ class Program
 #endif
     }
 
+    // Su Windows Electron usa i file .ico per l'icona di finestra, taskbar e tray.
+    // Sulle altre piattaforme resta valido il PNG.
+    static string GetAppIconPath()
+    {
+        string icoPath = Path.Combine(AppContext.BaseDirectory, "Icon.ico");
+        if (OperatingSystem.IsWindows() && File.Exists(icoPath))
+            return icoPath;
+
+        return Path.Combine(AppContext.BaseDirectory, "Icon.png");
+    }
+
     static void CreateSettingsFile()
     {
-        if (!File.Exists(settingsJSONPath))
-        {
-            JsonObject settings = new()
-            {
-                ["appearence"] = new JsonObject
-                {
-                    ["winStyle"] = "float"
-                },
-                ["localData"] = new JsonObject
-                {
-                    ["downloadPath"] = "none"
-                }
-            };
 
-            Utility.WriteJsonFile(settingsJSONPath, settings);
-        }
+        JsonObject settings = new()
+        {
+            ["appearence"] = new JsonObject
+            {
+                ["winStyle"] = "float",
+                ["backgroundstyle"] = "def",
+                ["usecustomcss"] = false,
+                ["customcsspath"] = ""
+
+            },
+            ["player"] = new JsonObject
+            {
+                ["showcanvas"] = false,
+                ["showtrackinfo"] = true
+            },
+            ["localData"] = new JsonObject
+            {
+                ["downloadPath"] = "none"
+            }
+        };
+
+        Utility.WriteJsonFile(settingsJSONPath, settings);
+
     }
 
     static async Task CreateElectronWindowAsync(WebApplication app)
@@ -160,7 +197,7 @@ class Program
         var options = new BrowserWindowOptions
         {
             Title = "LOLLOMUSICX",
-            Icon = Path.Combine(AppContext.BaseDirectory, "Icon.png"),
+            Icon = GetAppIconPath(),
             Frame = false,
             AutoHideMenuBar = true,
             Show = true,
@@ -177,6 +214,11 @@ class Program
             WebPreferences = new WebPreferences
             {
                 ContextIsolation = true,
+#if DEBUG
+                DevTools = true,
+#else
+                DevTools = false,
+#endif
                 NodeIntegration = false,
                 BackgroundThrottling = false,
                 Offscreen = false,
@@ -191,11 +233,12 @@ class Program
 
 
 #if DEBUG
-    window.LoadURL("http://localhost:5173/");
+        window.LoadURL("http://localhost:5173/");
 #else
-    window.LoadURL($"http://localhost:{BridgeSettings.WebPort}/");
+        window.LoadURL($"http://127.0.0.1:{BridgeSettings.WebPort}/");
 #endif
 
+        //window.LoadURL($"http://127.0.0.1:{BridgeSettings.WebPort}/");
 
         string shortcut = "CommandOrControl+Shift+M";
 

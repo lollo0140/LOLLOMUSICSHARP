@@ -38,20 +38,6 @@
         return paragraph.join(".<br><br>") + ".";
     });
 
-    export const snapshot = {
-        capture: () => {
-            return content;
-        },
-        restore: (saved) => {
-            contentVisible = false;
-            content = saved;
-            imgSrc = content.header.headerImg;
-            setTimeout(() => {
-                contentVisible = true;
-            }, 200);
-        },
-    };
-
     async function LoadPage() {
         contentVisible = false;
         content = undefined;

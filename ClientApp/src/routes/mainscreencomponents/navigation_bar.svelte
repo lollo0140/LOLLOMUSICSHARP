@@ -5,7 +5,7 @@
         playlist = [];
         let content = await EInvokeJSON("getLibraryPlaylists");
 
-        content = content.Result.items;
+        content = content.items;
         content.splice(0, 1);
 
         playlist = content;
@@ -54,7 +54,7 @@
 
     <div class="library-elements">
         {#each playlist as P, i}
-            <div transition:fly={{ x: -10, delay: 50 * i }}>
+            <div class="p-button-container" transition:fly={{ x: -10, delay: 50 * i }}>
                 <NavBarPButton content={P} />
             </div>
         {/each}
@@ -66,6 +66,11 @@
 </main>
 
 <style>
+
+    .p-button-container {
+        background: transparent;
+    }
+
     .library-elements {
         position: absolute;
 
@@ -75,6 +80,10 @@
         width: 100%;
 
         overflow-y: scroll;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .library-elements::-webkit-scrollbar {

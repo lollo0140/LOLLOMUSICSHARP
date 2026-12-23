@@ -37,7 +37,7 @@
     <div class="inner">
         <div class="wraper" style="justify-content: flex-start; gap: 0px;">
             <div class="drag-area">
-                <p style="margin-left: 10px;">LOLLOMUSICX</p>
+                <p style="margin-left: 10px;">LOLLOMUSICX BETA 1.1</p>
             </div>
 
             {#if !ImmersiveMode}

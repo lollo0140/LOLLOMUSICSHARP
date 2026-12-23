@@ -15,9 +15,6 @@
             await window.electron.ipcRenderer.lolloInvoke("search", key, "all"),
         );
 
-        // @ts-ignore
-        content = content.Result;
-
         console.log(content);
         loading = false;
     }
@@ -46,8 +43,6 @@
         content = undefined;
 
         content = await EInvokeJSON("search", searchKey, filter);
-
-        content = content.Result;
 
         console.log(content);
 

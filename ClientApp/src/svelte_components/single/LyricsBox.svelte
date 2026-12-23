@@ -7,10 +7,14 @@
 </script>
 
 <script>
+    import { fly } from "svelte/transition";
+
     import { SetCurrentTimelineSec } from "../../routes/audioPlayer/audioPlayer.svelte";
 
     import { index, queue } from "../../routes/audioPlayer/playerStore";
     import { EInvokeJSON } from "../../scripts/electronInvoker";
+
+    let { immersive = false } = $props();
 
     let show = $state(false);
     let hovering = $state(false);
@@ -82,34 +86,66 @@
 
 <!-- Utilizziamo bind:this per catturare il nodo DOM del main -->
 
-<p class="label" style="display: {show ? 'block' : 'none'};">LYRICS</p>
 <main
+    style={immersive ? "background:none; border:none; height: 100%;" : ""}
     onmouseenter={(hovering = true)}
     onmouseleave={(hovering = false)}
-    class={show ? "open" : ""}
+    class="{show ? 'open' : 'closed'} {immersive ? 'immersive' : ''}"
     bind:this={mainElement}
 >
-    {#if lyr?.syncedLyrics && lyr.syncedLyrics.length > 0}
-        {#each lyr.syncedLyrics as l}
-            <button
-                onclick={() => {
-                    SetCurrentTimelineSec(l.seconds);
-                }}
+    {#each lyr?.syncedLyrics ?? [] as l, i}
+        <button
+            in:fly={{ y: -10, delay: 50 * i }}
+            style={immersive ? "margin-top: 50px;" : ""}
+            onclick={() => {
+                SetCurrentTimelineSec(l.seconds);
+            }}
+        >
+            <p
+                style={immersive ? "font-size: 40px;" : ""}
+                class:active={l.seconds <= currentTimeValue &&
+                    (i === lyr.syncedLyrics.length - 1 ||
+                        lyr.syncedLyrics[i + 1].seconds > currentTimeValue)}
+                class:passed={l.seconds < currentTimeValue}
             >
-                <p class:active={l.seconds <= currentTimeValue}>
-                    {l.content}
-                </p>
-            </button>
-        {/each}
-    {/if}
+                {l.content}
+            </p>
+        </button>
+    {/each}
 </main>
 
 <style>
+    .immersive {
+        transform: translateY(-100px);
+
+        height: 700px !important;
+        width: 800px;
+
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 20%,
+            black 80%,
+            transparent
+        );
+        mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black 20%,
+            black 80%,
+            transparent
+        );
+    }
+
     .label {
         margin-top: 15px;
         margin-bottom: 0px;
         font-weight: 900;
         opacity: 0.7;
+    }
+
+    .closed {
+        display: none;
     }
 
     .open {
@@ -149,11 +185,20 @@
         margin: 4px 0;
         color: white;
         font-size: 18px;
+
+        transition: all 400ms;
     }
 
     p.active {
-        opacity: 1;
+        opacity: 1 !important;
         color: #fff;
         font-weight: 800;
+
+        filter: blur(0px) !important;
+    }
+
+    p.passed {
+        opacity: 0.3;
+        filter: blur(4px);
     }
 </style>

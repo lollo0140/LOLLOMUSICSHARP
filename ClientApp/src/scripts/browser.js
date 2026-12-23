@@ -36,13 +36,14 @@ export async function GetPlaylistPage(id) {
 
 }
 
-export async function GetSavedPage(id, pageType) {
-    let content = await EInvokeJSON("GetFromDB", id, pageType);
 
-    if (content === "none") {
-        return false;
-    }
+// library home album artist playlist
 
-    return content;
+export async function GetCached(key, type) {
 
+    const res = await EInvokeJSON("getFromCache", key, type);
+
+    console.log(res);
+
+    return res;
 }

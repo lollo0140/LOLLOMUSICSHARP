@@ -22,9 +22,8 @@
 
 <style>
     button {
-
-        margin-left: -2px;
-
+        padding: 0px;
+        margin: 0px;
         width: 56px;
         height: 50px;
 
@@ -46,7 +45,8 @@
         width: 40px;
         height: 40px;
 
-        border: solid 1px rgba(255, 255, 255, 0.3);
+        outline: 1px solid rgba(255, 255, 255, 0.2);
+        outline-offset: -1px;
         border-radius: 10px;
     }
 </style>

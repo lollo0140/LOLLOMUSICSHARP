@@ -7,7 +7,7 @@
     import SongListRenderer from "../../svelte_components/reusable/SongListRenderer.svelte";
     import PageHeader from "../../svelte_components/reusable/PageHeader.svelte";
     import { SetPlaylistSave } from "../../scripts/savedElements";
-    import { GetPlaylistPage } from "../../scripts/browser";
+    import { GetCached, GetPlaylistPage } from "../../scripts/browser";
     import { openPageContextMenu } from "../ContextMenu.svelte";
     import PlaylistPage from "../../svelte_components/reusable/page/PlaylistPage.svelte";
     import { DownloadList } from "../../stores/songDataBase";
@@ -18,24 +18,7 @@
     let shareButtonText = $state(false);
     let contentVisible = $state(true);
 
-    export const snapshot = {
-        capture: () => {
-            return content;
-        },
-        restore: (saved) => {
-            contentVisible = false;
-
-            content = saved;
-
-            setTimeout(() => {
-                contentVisible = true;
-            }, 200);
-        },
-    };
-
     async function LoadPage() {
-        content = undefined;
-        contentVisible = false;
 
         console.log("loading playlist: ", quary);
         content = await GetPlaylistPage(quary);
@@ -43,11 +26,11 @@
         if (quary === "VLLM") {
             content.data.title = "Liked music";
         }
-        contentVisible = true;
         console.log(content);
     }
 
     onMount(async () => {
+        content = undefined;
         SetPageButtons([
             {
                 text: "reload",
@@ -56,6 +39,18 @@
                 },
             },
         ]);
+
+        const pl = await GetCached(quary, "playlist");
+
+        if (pl?.data != undefined) {
+            content = pl;
+        }
+
+        content = pl;
+
+
+
+
 
         await LoadPage();
 

@@ -8,6 +8,7 @@
     let content = $state(undefined);
 
     import { SetPageButtons } from "./mainscreencomponents/UpperBar.svelte";
+    import { GetCached } from "../scripts/browser";
 
     function SetHomeButton() {
         SetPageButtons([
@@ -21,28 +22,20 @@
     }
 
     async function LoadPage() {
-        content = undefined;
         const home = await EInvokeJSON("getHome");
-        content = home?.Result?.sections ?? [];
+        content = home?.sections ?? [];
     }
 
-    export const snapshot = {
-        capture: () => {
-            return content;
-        },
-        restore: (saved) => {
-            content = saved;
-        },
-    };
 </script>
 
 <script>
     onMount(async () => {
         SetHomeButton();
 
-        if (content === undefined) {
-            LoadPage();
-        }
+        const cached = await GetCached("", "home");
+        content = cached?.sections ?? [];
+
+        LoadPage();
     });
 </script>
 

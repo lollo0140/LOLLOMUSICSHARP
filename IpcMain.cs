@@ -181,7 +181,13 @@ class IpcMain
 
         });
 
-
+        Electron.IpcMain.On("openBrowser", async (link) =>
+        {
+            if (link is string s)
+            {
+                _ = Electron.Shell.OpenExternalAsync(s);
+            }
+        });
 
 
         //log window
@@ -226,6 +232,7 @@ class IpcMain
         RegisterLybraryHandlers(win);
         RegisterHomeHandlers(win);
         RegisterSearchHandlers(win);
+        RegisterGeniusHandlers(win);
         RegisterSystemHandlers(win);
 
 
@@ -280,15 +287,27 @@ class IpcMain
             switch (type)
             {
                 case "album":
-                    Return = JsonSerializer.Serialize(await Program.yTMusicClient.BrowseEndpoint.FetchAlbumData(browseId, true));
+                    JsonObject albumresult = await Program.yTMusicClient.BrowseEndpoint.FetchAlbumData(browseId, true);
+
+                    Return = JsonSerializer.Serialize(albumresult);
+
+                    CacheManager.InsertInCache(albumresult, albumresult["data"]["brosweId"].GetValue<string>(), ContentCachePageType.Album);
                     break;
 
                 case "playlist":
-                    Return = JsonSerializer.Serialize(await Program.yTMusicClient.BrowseEndpoint.FetchPlaylistData(browseId));
+                    JsonObject playlistresult = await Program.yTMusicClient.BrowseEndpoint.FetchPlaylistData(browseId);
+
+                    Return = JsonSerializer.Serialize(playlistresult);
+
+                    CacheManager.InsertInCache(playlistresult, playlistresult["data"]["playlistId"].GetValue<string>(), ContentCachePageType.Playlist);
                     break;
 
                 case "artist":
-                    Return = JsonSerializer.Serialize(await Program.yTMusicClient.BrowseEndpoint.FetchArtistPage(browseId));
+                    JsonObject artistresult = await Program.yTMusicClient.BrowseEndpoint.FetchArtistPage(browseId);
+
+                    Return = JsonSerializer.Serialize(artistresult);
+
+                    CacheManager.InsertInCache(artistresult, artistresult["header"]["browseId"].GetValue<string>(), ContentCachePageType.Artist);
                     break;
 
                 default:
@@ -445,7 +464,8 @@ class IpcMain
 
         win.OnClose += () =>
         {
-            Utility.CleanDir(Program.cachedVideosPath);
+            // Mantieni la cache audio tra i riavvii, limitandone la dimensione.
+            Utility.TrimCacheDir(Program.cachedVideosPath);
         };
     }
 
@@ -603,10 +623,7 @@ class IpcMain
         RegisterHandle(win, "getLyrics", async (string title, string artist, string album) =>
         {
 
-            JsonObject lyr = await Program.yTMusicClient.GetLyrics(title, artist);
-
-            System.Console.WriteLine(lyr);
-
+            JsonObject lyr = await Program.yTMusicClient.Miscellaneous.GetLyrics(title, artist);
             return lyr.ToString();
 
         });
@@ -629,10 +646,44 @@ class IpcMain
             return JsonSerializer.Serialize(array);
         });
 
+        RegisterHandle(win, "getFromCache", async (string key, string type) =>
+        {
+
+            JsonObject Return = new();
+
+            switch (type)
+            {
+                case "library":
+                    Return = CacheManager.GetSavedLibraryState();
+                    break;
+
+                case "home":
+                    Return = CacheManager.GetSavedHomeState();
+                    break;
+
+                case "album":
+                    Return = CacheManager.GetFromCache(ContentCachePageType.Album, key);
+                    break;
+
+                case "artist":
+                    Return = CacheManager.GetFromCache(ContentCachePageType.Artist, key);
+                    break;
+
+                case "playlist":
+                    Return = CacheManager.GetFromCache(ContentCachePageType.Playlist, key);
+                    break;
+
+            }
+
+            return Return.ToJsonString();
+
+        });
+
         Electron.IpcMain.On("cacheId", async (id) =>
         {
             await Utility.CacheSongs((string)id);
         });
+
 
     }
     public static void RegisterSearchHandlers(BrowserWindow win)
@@ -675,17 +726,51 @@ class IpcMain
 
             if (contentType == ContentType.All)
             {
-                return JsonSerializer.Serialize(Program.yTMusicClient.SearchEndpoint.GenericSearch(searckKey));
+                JsonObject all = await Program.yTMusicClient.SearchEndpoint.GenericSearch(searckKey);
+                return all?.ToJsonString();
             }
 
-            return JsonSerializer.Serialize(Program.yTMusicClient.SearchEndpoint.SpecificSearch(searckKey, contentType));
+            JsonObject specific = await Program.yTMusicClient.SearchEndpoint.SpecificSearch(searckKey, contentType);
+            return specific?.ToJsonString();
+        });
+    }
+    public static void RegisterGeniusHandlers(BrowserWindow win)
+    {
+        // Il frontend non conosce il token: chiede solo i dati a questi handler.
+        RegisterHandle(win, "geniusSearch", async (string query) =>
+        {
+            return (await GeniusApi.Search(query)).ToJsonString();
+        });
+
+        RegisterHandle(win, "geniusSong", async (string id) =>
+        {
+            return (await GeniusApi.GetSong(id)).ToJsonString();
+        });
+
+        RegisterHandle(win, "geniusArtist", async (string id) =>
+        {
+            return (await GeniusApi.GetArtist(id)).ToJsonString();
+        });
+
+        RegisterHandle(win, "geniusArtistSongs", async (string id, string sort, int perPage, int page) =>
+        {
+            return (await GeniusApi.GetArtistSongs(id, sort, perPage, page)).ToJsonString();
+        });
+
+        RegisterHandle(win, "geniusFindSong", async (string title, string artist) =>
+        {
+            return (await GeniusApi.FindSong(title, artist)).ToJsonString();
         });
     }
     public static void RegisterHomeHandlers(BrowserWindow win)
     {
         RegisterHandle(win, "getHome", async () =>
         {
-            return JsonSerializer.Serialize(Program.yTMusicClient.BrowseEndpoint.FetchHomeSections());
+            var home = await Program.yTMusicClient.BrowseEndpoint.FetchHomeSections();
+
+            CacheManager.SaveHomeState(home);
+
+            return home.ToJsonString();
         });
     }
     public static void RegisterLybraryHandlers(BrowserWindow win)
@@ -694,30 +779,49 @@ class IpcMain
         RegisterHandle(win, "getLibraryPage", async () =>
         {
 
-            string serializedData = JsonSerializer.Serialize(Program.yTMusicClient.LibraryEndpoint.GetLibraryLandingPage());
+            JsonObject lib = [];
 
-            return serializedData;
+            var playlists = Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Playlists);
+            var albums = Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Albums);
+            var subscribed = Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Subscribed);
+
+            // Attende che tutte e tre le chiamate API finiscano in parallelo
+            await Task.WhenAll(playlists, albums, subscribed);
+
+            // Ora .Result è visibile e puoi usare DeepClone()
+            lib["playlists"] = playlists.Result.DeepClone();
+            lib["albums"] = albums.Result.DeepClone();
+            lib["subscribed"] = subscribed.Result.DeepClone();
+
+            CacheManager.SaveLibraryState(lib);
+
+            return lib.ToJsonString();
+
         });
 
 
         RegisterHandle(win, "getLibraryPlaylists", async () =>
         {
-            return JsonSerializer.Serialize(Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Playlists));
+            JsonObject res = await Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Playlists);
+            return res?.ToJsonString();
         });
 
         RegisterHandle(win, "getLibraryAlbums", async () =>
         {
-            return JsonSerializer.Serialize(Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Albums));
+            JsonObject res = await Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Albums);
+            return res?.ToJsonString();
         });
 
         RegisterHandle(win, "getLibraryArtists", async () =>
         {
-            return JsonSerializer.Serialize(Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Artists));
+            JsonObject res = await Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Artists);
+            return res?.ToJsonString();
         });
 
         RegisterHandle(win, "getLibrarySubscribed", async () =>
         {
-            return JsonSerializer.Serialize(Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Subscribed));
+            JsonObject res = await Program.yTMusicClient.LibraryEndpoint.GetLibraryContent(ContentFilter.Subscribed);
+            return res?.ToJsonString();
         });
 
     }

@@ -29,7 +29,7 @@
 
     .setting-content {
         display: flex;
-        flex-direction: row;
+        flex-direction: column;
     }
 
     .setting-label {

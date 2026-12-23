@@ -1,0 +1,1 @@
+import{Q as e}from"./BHlgU2_2.js";import"./BBAruV1c.js";import{a as t}from"./CHIXZ6rD.js";var n=e({});async function r(){n.set(await t(`getSettings`))}var i={imgUrl:``,name:`Guest`,username:``,logged:!1},a=e(i);async function o(){a.set(i)}export{n as i,a as n,o as r,r as t};

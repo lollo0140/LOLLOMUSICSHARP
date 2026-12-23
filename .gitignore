@@ -24,6 +24,12 @@ ClientApp/.env.*
 ClientApp/!.env.example
 ClientApp/!.env.test
 
+# Segreti locali (contiene la chiave API Genius): NON va committato
+ClientApp/ENVIROMENT.js
+
+# Chiave API Genius compilata nell'app (file locale, non va committato)
+GeniusKey.Local.cs
+
 # Vite
 ClientApp/vite.config.js.timestamp-*
 ClientApp/vite.config.ts.timestamp-*

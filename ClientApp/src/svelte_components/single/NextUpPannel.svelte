@@ -1,5 +1,6 @@
 <script>
     import { goto } from "$app/navigation";
+    import { fly } from "svelte/transition";
     import { queue, index } from "../../routes/audioPlayer/playerStore.js";
     import { GetDefPng } from "../../scripts/defPngManager.js";
 
@@ -14,8 +15,7 @@
             return "/assets/defpng/def_song_icon.png";
         }
 
-        const targetThumb =
-            nextSong.thumbnails[1] ?? nextSong.thumbnails[0];
+        const targetThumb = nextSong.thumbnails[1] ?? nextSong.thumbnails[0];
 
         if (typeof targetThumb === "string") {
             return targetThumb.replace(
@@ -35,123 +35,108 @@
     });
 </script>
 
-{#if nextSong != undefined}
-    <button
-        onclick={() => {goto("/queue")}}
-        class="up-next lollo-appstyle-DivContainer"
-    >
-        <p class="sec-title">UP NEXT</p>
+<button in:fly={{ y: -100 }} onclick={() => goto("/queue")} class="container">
+    {#if nextSong != undefined}
+        <img src={nextSong?.thumbnails?.[0]} alt="" />
+    {/if}
 
-        <div style="display: flex; flex-direction: row;">
-            <img
-                alt=""
-                {src}
-                onerror={async () => {
-                    src = await GetDefPng("track");
-                }}
-            />
+    <div class="content">
+        {#if nextSong != undefined}
+            <p class="label">NEXT UP</p>
 
             <div class="text">
-                <p class="next-title">{nextSong?.title?.toUpperCase()}</p>
-
-                {#if nextSong?.artists?.[0].artistName}
-                    <p class="next-main-artist">
-                        {nextSong?.artists?.[0]?.artistName?.toUpperCase() ??
-                            nextSong?.artists?.[0]?.channelName?.toUpperCase()}
-                    </p>
-                {/if}
+                <p class="title">{nextSong?.title?.toUpperCase()}</p>
+                <p class="artist">
+                    {nextSong?.artists?.[0]?.artistName?.toUpperCase()}
+                </p>
             </div>
-        </div>
-    </button>
-{:else}
-    <button
-        onclick={() => goto("/queue")}
-        class="up-next lollo-appstyle-DivContainer"
-        ><p class="open-queue-indic">OPEN QUEUE</p></button
-    >
-{/if}
+        {:else}
+            <p class="label">END OF THE QUEUE</p>
+        {/if}
+    </div>
+</button>
 
 <style>
-    .open-queue-indic {
-        font-weight: 800;
-        margin: 7px;
-    }
-
-    .sec-title {
-        margin: 0px;
-        opacity: 0.5;
-
-        margin-left: 7px;
-        margin-top: 5px;
-
-        font-weight: 800;
-    }
-
-    .text p {
-        margin: 0px;
-        font-weight: 800;
-    }
-
     .text {
+        position: relative;
         display: flex;
         flex-direction: column;
-
-        justify-content: center;
         align-items: start;
+
+        text-align: start;
     }
 
-    .up-next {
-        width: 100%;
+    .title {
+        margin: 0px;
 
-        border-radius: 15px;
+        color: white;
+        font-weight: 800;
+        font-size: 20px;
+    }
+    .artist {
+        margin: 0px;
+
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        opacity: 0.7;
+    }
+
+    .container {
+        cursor: pointer;
+
+        position: relative;
 
         padding: 0px;
 
-        color: white;
+        border: none;
+        background: none;
 
-        display: flex;
-        flex-direction: column;
+        overflow: hidden;
 
-        justify-content: center;
-        align-items: start;
+        background: rgba(255, 255, 255, 0.05);
+        outline: 1px solid rgba(255, 255, 255, 0.2);
+        outline-offset: -1px;
+        border-radius: 15px;
 
-        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
     }
 
-    .up-next:hover {
+    .container:hover {
         transform: scale(1.01) translateY(-4px);
     }
 
-    .up-next img {
-        height: 50px;
-        width: 50px;
-
-        margin: 7px;
-
-        border-radius: 8px;
-
+    .container img {
         object-fit: cover;
+        width: 100%;
+        height: 100%;
 
-        border: solid rgba(255, 255, 255, 0.3) 1px;
+        left: 0px;
+        top: 0px;
+
+        position: absolute;
+
+        filter: blur(10px) brightness(0.8);
     }
 
-    .next-title {
-        height: 20px;
+    .content {
+        margin: 16px;
 
-        max-width: 195px;
-        min-width: 0;
-        width: fit-content;
-        text-overflow: ellipsis;
-        overflow: hidden;
-        text-align: start;
-        white-space: nowrap;
+        display: flex;
 
-        opacity: 1;
+        flex-direction: column;
 
-        font-size: 15px;
+        align-items: start;
+        justify-content: center;
+
+        gap: 5px;
     }
 
-    .next-main-artist {
-        opacity: 0.7;
+    .label {
+        color: white;
+        margin: 0px;
+        font-size: 20px;
+        font-weight: 800;
+        opacity: 0.4;
     }
 </style>

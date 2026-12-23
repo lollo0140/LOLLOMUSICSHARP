@@ -50,11 +50,4 @@ export async function SetupLolloMusic() {
         closeContextMenu(e);
     });
 
-    document.addEventListener(
-        "scroll",
-        () => {
-            forceCloseMenu();
-        },
-        true
-    );
 }

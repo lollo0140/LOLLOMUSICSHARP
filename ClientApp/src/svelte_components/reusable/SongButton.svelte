@@ -103,8 +103,8 @@
                             >
                                 {content.artists[i + 1]
                                     ? art?.artistName?.toUpperCase() + ","
-                                    : art?.artistName?.toUpperCase()}</button
-                            >
+                                    : art?.artistName?.toUpperCase()}
+                            </button>
                         {:else if art.channelId}
                             <p>
                                 {art?.channelName?.toUpperCase() ??
@@ -126,8 +126,8 @@
                                 ]);
                             }}
                         >
-                            {content.album.titleName.toUpperCase()}</button
-                        >
+                            {content.album.titleName.toUpperCase()}
+                        </button>
                     {/if}
 
                     <p style="pointer-events: none;">•</p>
@@ -145,7 +145,7 @@
                         Liked = !Liked;
                     }}
                 >
-                    <img src="/assets/badge/like.png" alt="" />
+                    <img style="outline: none;" src="/assets/badge/like.png" alt="" />
                 </button>
                 <button
                     onclick={() => {
@@ -155,7 +155,7 @@
                     }}
                     style="opacity: {IsLocal ? '1' : '0.3'};"
                 >
-                    <img src="/assets/badge/local.png" alt="" />
+                    <img style="outline: none !important;" src="/assets/badge/local.png" alt="" />
                 </button>
             </div>
 
@@ -337,6 +337,7 @@
 
         position: relative;
 
+
         border-bottom: 1px solid rgba(255, 255, 255, 0.3);
         background: rgba(255, 255, 255, 0);
         border-radius: 15px;
@@ -362,17 +363,17 @@
     }
 
     img {
-        margin: 5px;
 
-        margin-top: 5px;
-        margin-right: -1px;
-        margin-left: 7px;
 
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+
+        margin-left: 6px;
+
 
         border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        outline: 1px solid rgba(255, 255, 255, 0.2);
+        outline-offset: -1px;
 
         object-fit: cover;
     }

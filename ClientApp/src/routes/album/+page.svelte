@@ -5,7 +5,7 @@
     import { onMount } from "svelte";
     import { NavigateToArtist } from "../../scripts/navigationScript";
     import { SetPlaylistSave } from "../../scripts/savedElements";
-    import { GetAlbumPage } from "../../scripts/browser";
+    import { GetAlbumPage, GetCached } from "../../scripts/browser";
     import PlaylistPage from "../../svelte_components/reusable/page/PlaylistPage.svelte";
     import { DownloadList } from "../../stores/songDataBase";
 
@@ -14,17 +14,7 @@
 
     let shareButtonText = $state(false);
 
-    export const snapshot = {
-        capture: () => {
-            return content;
-        },
-        restore: (saved) => {
-            content = saved;
-        },
-    };
-
     async function LoadPage() {
-        content = undefined;
         console.log("loading album: ", quary);
         content = await GetAlbumPage(quary);
 
@@ -32,6 +22,7 @@
     }
 
     onMount(async () => {
+        content = undefined;
         SetPageButtons([
             {
                 text: "reload",
@@ -40,6 +31,12 @@
                 },
             },
         ]);
+
+        const alb = await GetCached(quary, "album");
+
+        if (alb?.data != undefined) {
+            content = alb;
+        }
 
         await LoadPage();
     });
@@ -197,10 +194,6 @@
         transform: translateY(-2px);
     }
 
-    main {
-        overflow-x: hidden;
-        overflow-y: scroll;
-    }
 
     .PL-title {
         font-size: 64px;

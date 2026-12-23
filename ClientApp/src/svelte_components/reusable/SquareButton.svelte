@@ -125,6 +125,9 @@
         border-radius: 10px;
 
         pointer-events: none;
+
+        outline: 1px solid rgba(255, 255, 255, 0.2);
+        outline-offset: -1px;
     }
 
     button {

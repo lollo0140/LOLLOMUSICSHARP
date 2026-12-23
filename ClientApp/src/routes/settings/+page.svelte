@@ -5,13 +5,12 @@
 
     import { settings } from "../../stores/settingsStore";
     import { EInvoke, ESend } from "../../scripts/electronInvoker";
+    import TogleButton from "./TogleButton.svelte";
 
     let activeStyle = $state($settings.appearence.winStyle); //float
 
-
     let requireRestart = $state(false);
     let settingChanged = $state(false);
-
 
     $effect(() => {
         console.log($settings);
@@ -51,6 +50,37 @@
         </OptionLabel>
     </SettingSection>
 
+    <SettingSection title={"PLAYER"}>
+        <OptionLabel label={"SHOW CANVAS (short videos like Spotify)"}>
+            <p>{$settings?.player?.showcanvas}</p>
+            <TogleButton
+                value={$settings?.player?.showcanvas}
+                ondeactivation={async () => {
+                    settingChanged = true;
+                    $settings.player.showcanvas = false;
+                }}
+                onactivation={async () => {
+                    settingChanged = true;
+                    $settings.player.showcanvas = true;
+                }}
+            />
+        </OptionLabel>
+        <OptionLabel label={"SHOW TRACK INFO"}>
+            <p>{$settings?.player?.showtrackinfo}</p>
+            <TogleButton
+                value={$settings?.player?.showtrackinfo}
+                ondeactivation={async () => {
+                    settingChanged = true;
+                    $settings.player.showtrackinfo = false;
+                }}
+                onactivation={async () => {
+                    settingChanged = true;
+                    $settings.player.showtrackinfo = true;
+                }}
+            />
+        </OptionLabel>
+    </SettingSection>
+
     <SettingSection title={"LOCAL STORAGE"}>
         <OptionLabel label={"DOWNLOAD PATH"}>
             <p>{$settings?.localData?.downloadPath ?? "default"}</p>
@@ -68,7 +98,6 @@
         <button
             transition:fly={{ y: 10 }}
             onclick={() => {
-
                 $settings.appearence.winStyle = activeStyle;
 
                 EInvoke("saveSettings", JSON.stringify($settings));
@@ -85,6 +114,7 @@
         </button>
     {/if}
 
+    <div class="spacer"></div>
     <div class="spacer"></div>
 </main>
 

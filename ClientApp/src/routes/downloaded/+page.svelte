@@ -103,13 +103,6 @@
         margin-right: 3px;
     }
 
-    .PL-elements {
-        margin-top: 5px;
-    }
-
-    main {
-        overflow: hidden;
-    }
 
     .PL-title {
         font-size: 64px;

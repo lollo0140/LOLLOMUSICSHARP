@@ -12,10 +12,25 @@
     import PlayerDisplay from "./player_display.svelte";
     import UpperBar from "./UpperBar.svelte";
     import ImmersiveDisplay from "./ImmersiveDisplay.svelte";
+    import { onMount } from "svelte";
 
     let currentTrack = $derived($queue[$index]);
 
+    let nonVisible = $state(false);
+
+    onMount(() => {
+        window.addEventListener("blur", () => {
+            nonVisible = true;
+        });
+
+        window.addEventListener("focus", () => {
+            nonVisible = false;
+        });
+    });
+
     let { children } = $props();
+
+    let pageContent = $state();
 </script>
 
 <div class="content">
@@ -26,7 +41,7 @@
             class="app-content"
         >
             <div
-                style={currentTrack === undefined ? "right: 0px;" : ""}
+                style={currentTrack === undefined || nonVisible  ? "right: 0px;" : ""}
                 class="app-navigator lollo-appstyle-DivContainer"
             >
                 <nav
@@ -36,12 +51,15 @@
                     <NavigationBar />
                 </nav>
 
-                <div class="content-renderer lollo-appstyle-DivContainer">
+                <div
+                    bind:this={pageContent}
+                    class="content-renderer lollo-appstyle-DivContainer"
+                >
                     {@render children()}
                 </div>
             </div>
 
-            {#if currentTrack}
+            {#if currentTrack && !nonVisible}
                 <div
                     transition:fly={{ x: 200 }}
                     class="display lollo-appstyle-DivContainer"

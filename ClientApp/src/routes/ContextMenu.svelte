@@ -5,7 +5,6 @@
         GetAlbumPage,
         GetArtistPage,
         GetPlaylistPage,
-        GetSavedPage,
     } from "../scripts/browser";
     import { text } from "@sveltejs/kit";
     import {

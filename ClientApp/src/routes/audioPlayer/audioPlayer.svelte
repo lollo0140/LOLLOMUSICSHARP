@@ -72,6 +72,11 @@
     onpause={() => {
         $playState = false;
     }}
+    onerror={() => {
+        $loading = false;
+        $playState = false;
+        console.error(`Errore caricamento audio per ${currentSong?.id}: ${audioSource}`);
+    }}
     autoplay
     onloadstart={() => {
         $loading = true;

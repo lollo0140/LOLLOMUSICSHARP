@@ -1,0 +1,1 @@
+import{D as e,it as t,w as n}from"../chunks/BHlgU2_2.js";import"../chunks/xihTtKlq.js";import"../chunks/AryEF-XG.js";function r(r){t(),n(r,e(`LOCAL FILES`))}export{r as component};
